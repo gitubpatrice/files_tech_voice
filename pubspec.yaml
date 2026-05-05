@@ -1,0 +1,29 @@
+name: files_tech_voice
+description: "Files Tech — module Speech-to-Text (Whisper on-device, 100% offline)."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Wrapper Flutter de whisper.cpp (MIT, maintenu fin 2025).
+  whisper_ggml: ^1.7.0
+  # Capture micro (PCM 16 kHz mono pour Whisper).
+  record: ^5.2.0
+  # Téléchargement modèle + checksum.
+  http: ^1.2.0
+  crypto: ^3.0.5
+  path_provider: ^2.1.4
+  # Permissions runtime (RECORD_AUDIO).
+  permission_handler: ^11.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
