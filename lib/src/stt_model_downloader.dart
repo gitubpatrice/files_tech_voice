@@ -143,6 +143,30 @@ class SttModelDownloader {
     }
   }
 
+  /// Purge les fichiers WAV temporaires de capture qu'un crash aurait pu
+  /// laisser dans `getTemporaryDirectory()`. À appeler au démarrage de l'app
+  /// **et** depuis le mode panique : la session normale supprime ses propres
+  /// WAV via try/finally, ce filet récupère les rares cas pathologiques
+  /// (kill système, OOM en plein milieu de la transcription).
+  ///
+  /// Ne touche rien d'autre dans le répertoire temp (les WAV portent un
+  /// préfixe identifiable).
+  Future<void> purgeTempCaptures() async {
+    try {
+      final tmp = await getTemporaryDirectory();
+      if (!await tmp.exists()) return;
+      await for (final entity in tmp.list()) {
+        if (entity is! File) continue;
+        final name = entity.path.split(RegExp(r'[\\/]')).last;
+        if (name.startsWith('stt_capture_') && name.endsWith('.wav')) {
+          await _bestEffortDelete(entity);
+        }
+      }
+    } catch (_) {
+      /* best-effort */
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Internes
   // ---------------------------------------------------------------------

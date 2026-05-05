@@ -32,6 +32,7 @@ class WhisperGgmlStt implements SpeechToText {
   SttModel? _loadedModel;
   String? _modelPath;
   Future<void> _runChain = Future.value();
+  Future<void>? _initInFlight;
 
   @override
   bool get isInitialized => _whisper != null;
@@ -40,10 +41,24 @@ class WhisperGgmlStt implements SpeechToText {
   SttModel? get loadedModel => _loadedModel;
 
   @override
-  Future<void> initialize(SttModel model) async {
+  Future<void> initialize(SttModel model) {
     // Idempotent : même modèle déjà chargé → no-op.
-    if (_loadedModel?.id == model.id && _whisper != null) return;
+    if (_loadedModel?.id == model.id && _whisper != null) {
+      return Future.value();
+    }
+    // Mutex : deux appels concurrents partagent la même Future. Évite la
+    // double allocation native (qui crash JNI sur certains devices).
+    final pending = _initInFlight;
+    if (pending != null) return pending;
 
+    final fresh = _doInitialize(model);
+    _initInFlight = fresh;
+    return fresh.whenComplete(() {
+      if (identical(_initInFlight, fresh)) _initInFlight = null;
+    });
+  }
+
+  Future<void> _doInitialize(SttModel model) async {
     // Si un autre modèle était chargé, on libère d'abord.
     await dispose();
 
@@ -174,8 +189,22 @@ class WhisperGgmlStt implements SpeechToText {
     return SttTranscription(
       text: (transcription.text as String).trim(),
       segments: segments,
-      detectedLanguage: fallbackLang,
+      // Whisper renvoie parfois la langue détectée dans `result.transcription
+      // .language` ou similaire ; si absente, on retombe sur la langue
+      // demandée (= la plus probable, pas une vérité absolue).
+      detectedLanguage: _readDetectedLang(result, fallbackLang),
       duration: lastEnd,
     );
+  }
+
+  String _readDetectedLang(dynamic result, String fallback) {
+    try {
+      final t = result.transcription;
+      final lang = t.language;
+      if (lang is String && lang.isNotEmpty) return lang;
+    } catch (_) {
+      /* champ absent dans cette version du package */
+    }
+    return fallback;
   }
 }

@@ -1,6 +1,10 @@
 import 'stt_model.dart';
 
-/// Catalogue statique des modèles de transcription supportés.
+/// Catalogue statique des **modèles recommandés**. Liste de défaut, pas
+/// liste exhaustive — n'importe quel [SttModel] valide construit à la main
+/// peut être passé à [SttModelDownloader.ensureInstalled] et à
+/// [SpeechToText.initialize]. Le catalogue est juste une commodité pour
+/// l'UI standard.
 ///
 /// Source upstream : [ggerganov/whisper.cpp on HuggingFace](
 /// https://huggingface.co/ggerganov/whisper.cpp).

@@ -47,5 +47,22 @@ class SttModel {
 
   /// Nom de fichier local. La logique de chemin complet est concentrée
   /// dans [SttModelDownloader.fileFor] pour rester cohérente.
-  String get fileName => '$id.bin';
+  ///
+  /// Défense en profondeur : valide que `id` matche `^[a-z0-9_-]+$` — un
+  /// id contenant `/`, `..` ou des caractères Unicode ne pourrait pas
+  /// échapper du dossier modèles. Le catalogue actuel est in-process donc
+  /// le risque est nul, mais cette barrière protège un futur scénario où
+  /// un modèle serait construit depuis une source externe (préférences
+  /// utilisateur, JSON distant).
+  String get fileName {
+    if (!_safeIdPattern.hasMatch(id)) {
+      throw ArgumentError(
+        'SttModel.id "$id" invalide : attendu kebab-case ASCII '
+        '(^[a-z0-9_-]+\$).',
+      );
+    }
+    return '$id.bin';
+  }
+
+  static final RegExp _safeIdPattern = RegExp(r'^[a-z0-9_-]+$');
 }

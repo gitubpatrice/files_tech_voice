@@ -206,15 +206,24 @@ class SttSession {
   }
 
   Future<bool> _ensureMicPermission() async {
-    // `record` propose `hasPermission()` qui déclenche le prompt système
-    // si la permission n'est pas encore décidée. On double avec
-    // `permission_handler` pour gérer les cas "refusée définitivement"
-    // (l'utilisateur doit aller dans les paramètres).
+    // 1) `record` propose `hasPermission()` qui déclenche le prompt système
+    //    si la permission n'est pas encore décidée. Voie rapide.
     final viaRecorder = await _recorder.hasPermission();
     if (viaRecorder) return true;
 
+    // 2) Voie permission_handler pour distinguer denied vs permanentlyDenied.
+    //    En cas de "permanentlyDenied", l'utilisateur a coché "Ne plus
+    //    demander" — l'unique recours est d'ouvrir les paramètres système.
+    //    On lève une exception spécifique pour que l'UI guide l'utilisateur.
     final status = await Permission.microphone.request();
-    return status.isGranted;
+    if (status.isGranted) return true;
+    if (status.isPermanentlyDenied) {
+      throw const SttPermissionDenied(
+        'Permission micro refusée définitivement. '
+        'Ouvrez les paramètres pour la réactiver.',
+      );
+    }
+    return false;
   }
 
   Future<String> _newTempWavPath() async {
