@@ -1,0 +1,31 @@
+files_tech_voice
+Copyright 2026 Files Tech / Patrice
+
+This product includes software developed by Files Tech / Patrice
+(https://www.files-tech.com).
+
+Licensed under the Apache License, Version 2.0 (the "License");
+see LICENSE for details.
+
+Speech-to-Text on-device module for Files Tech apps :
+- Notes Tech (https://github.com/gitubpatrice/notes_tech)
+- AI Tech    (https://github.com/gitubpatrice/ai_tech) — planned v0.5+
+
+Third-party Dart packages used (see pubspec.yaml for versions) :
+- whisper_ggml_plus    (MIT)            — https://pub.dev/packages/whisper_ggml_plus
+                                           wrapper Flutter de whisper.cpp
+- record               (MIT)            — https://pub.dev/packages/record
+                                           capture audio (PCM 16 kHz WAV)
+- permission_handler   (MIT)            — https://pub.dev/packages/permission_handler
+                                           gestion runtime de RECORD_AUDIO
+- http                 (BSD 3-Clause)   — https://pub.dev/packages/http
+                                           téléchargement modèle (apps qui ont la perm INTERNET)
+- crypto               (BSD 3-Clause)   — https://pub.dev/packages/crypto
+                                           SHA-256 streaming pour intégrité du modèle
+- path_provider        (BSD 3-Clause)   — https://pub.dev/packages/path_provider
+                                           résolution des dossiers privés app
+
+Underlying ML model : Whisper by OpenAI, ggml port by Georgi Gerganov.
+The .bin model files are NOT bundled — users import them at first use.
+Source officielle des fichiers ggml :
+https://huggingface.co/ggerganov/whisper.cpp
