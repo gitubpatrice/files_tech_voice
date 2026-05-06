@@ -39,5 +39,7 @@ export 'src/stt_model.dart';
 export 'src/stt_model_catalog.dart' show SttModelCatalog;
 export 'src/stt_model_downloader.dart'
     show SttDownloadCancelToken, SttDownloadProgress, SttModelDownloader;
+export 'src/stt_model_importer.dart'
+    show SttImportProgress, SttModelImporter;
 export 'src/stt_session.dart';
 export 'src/whisper_ggml_stt.dart' show WhisperGgmlStt;
