@@ -10,10 +10,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Wrapper Flutter de whisper.cpp (MIT, maintenu fin 2025).
-  whisper_ggml: ^1.7.0
-  # Capture micro (PCM 16 kHz mono pour Whisper).
-  record: ^5.2.0
+  # Wrapper Flutter de whisper.cpp (MIT, fork actif d'avril 2026).
+  # `whisper_ggml_plus` au lieu de `whisper_ggml` : sort la dépendance
+  # `ffmpeg_kit_flutter_new_min` dans un companion optionnel
+  # (`whisper_ggml_plus_ffmpeg`) qu'on n'installe PAS. Sans ffmpeg, plus
+  # de `libffmpegkit_abidetect.so` qui plantait au JNI_OnLoad sur
+  # Android 16 / API 36 (Samsung S24 FE). On enregistre directement en
+  # WAV PCM 16 kHz mono via `record`, donc la conversion ffmpeg est inutile.
+  whisper_ggml_plus: ^1.5.2
+  # Capture micro (PCM 16 kHz mono pour Whisper). Pin >=6.0.0 pour
+  # éviter le mismatch record_linux 0.7.x vs record_platform_interface
+  # 1.5.x qui casse la compilation (l'API hasPermission a divergé).
+  record: ^6.0.0
   # Téléchargement modèle + checksum.
   http: ^1.2.0
   crypto: ^3.0.5

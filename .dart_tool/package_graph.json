@@ -13,7 +13,7 @@
         "path_provider",
         "permission_handler",
         "record",
-        "whisper_ggml"
+        "whisper_ggml_plus"
       ],
       "devDependencies": [
         "flutter_lints",
@@ -89,12 +89,13 @@
     },
     {
       "name": "record",
-      "version": "5.2.1",
+      "version": "6.2.0",
       "dependencies": [
         "flutter",
         "record_android",
-        "record_darwin",
+        "record_ios",
         "record_linux",
+        "record_macos",
         "record_platform_interface",
         "record_web",
         "record_windows",
@@ -102,11 +103,10 @@
       ]
     },
     {
-      "name": "whisper_ggml",
-      "version": "1.7.0",
+      "name": "whisper_ggml_plus",
+      "version": "1.5.2",
       "dependencies": [
         "ffi",
-        "ffmpeg_kit_flutter_new_min",
         "flutter",
         "flutter_riverpod",
         "freezed_annotation",
@@ -341,8 +341,16 @@
       ]
     },
     {
-      "name": "record_darwin",
-      "version": "1.2.2",
+      "name": "record_macos",
+      "version": "1.2.1",
+      "dependencies": [
+        "flutter",
+        "record_platform_interface"
+      ]
+    },
+    {
+      "name": "record_ios",
+      "version": "1.2.0",
       "dependencies": [
         "flutter",
         "record_platform_interface"
@@ -358,7 +366,7 @@
     },
     {
       "name": "record_linux",
-      "version": "0.7.2",
+      "version": "1.3.0",
       "dependencies": [
         "flutter",
         "record_platform_interface"
@@ -439,14 +447,6 @@
         "collection",
         "json_annotation",
         "meta"
-      ]
-    },
-    {
-      "name": "ffmpeg_kit_flutter_new_min",
-      "version": "2.1.0",
-      "dependencies": [
-        "ffmpeg_kit_flutter_platform_interface",
-        "flutter"
       ]
     },
     {
@@ -594,14 +594,6 @@
         "meta",
         "stack_trace",
         "state_notifier"
-      ]
-    },
-    {
-      "name": "ffmpeg_kit_flutter_platform_interface",
-      "version": "0.2.1",
-      "dependencies": [
-        "flutter",
-        "plugin_platform_interface"
       ]
     },
     {

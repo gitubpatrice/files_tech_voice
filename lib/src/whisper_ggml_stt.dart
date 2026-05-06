@@ -1,4 +1,7 @@
-import 'package:whisper_ggml/whisper_ggml.dart' as ggml;
+// `whisper_ggml_plus` est un fork actif de `whisper_ggml` qui isole la
+// dépendance ffmpeg dans un companion optionnel (non installé). API
+// publique identique : on n'a qu'à changer l'import.
+import 'package:whisper_ggml_plus/whisper_ggml_plus.dart' as ggml;
 
 import 'speech_to_text.dart';
 import 'stt_exceptions.dart';
