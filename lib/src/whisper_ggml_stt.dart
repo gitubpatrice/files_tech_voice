@@ -165,49 +165,42 @@ class WhisperGgmlStt implements SpeechToText {
     return ggml.WhisperModel.tiny;
   }
 
-  /// Convertit la réponse opaque de `whisper_ggml` en notre [SttTranscription].
+  /// Convertit la réponse opaque de `whisper_ggml_plus` en notre
+  /// [SttTranscription].
   ///
-  /// Le type concret du résultat dépend de la version du package et n'est
-  /// pas réexporté publiquement de manière stable — on le manipule via
-  /// duck typing (champs `transcription.text` + `transcription.segments`).
-  /// Une montée de version du package qui casserait cette forme se verrait
-  /// dans un test d'intégration.
+  /// Forme attendue (validée à la lecture du source du package 1.5.2) :
+  /// `WhisperTranscribeResponse { String text, List<WhisperTranscribeSegment>? segments }`
+  /// où `WhisperTranscribeSegment { Duration fromTs, Duration toTs, String text }`.
+  ///
+  /// Le duck typing reste là pour amortir une éventuelle montée de version
+  /// qui ajouterait des champs ; le shape obligatoire (`text`, `segments`,
+  /// `fromTs`/`toTs`/`text`) est verrouillé par l'API publique du package.
+  /// Pas de champ `language` côté package : on conserve toujours la langue
+  /// demandée comme `detectedLanguage`.
   SttTranscription _toSttTranscription(
     dynamic result, {
     required String fallbackLang,
   }) {
-    final transcription = result.transcription;
-    final rawSegments = (transcription.segments as List?) ?? const [];
+    final rawSegments = (result.segments as List?) ?? const [];
     final segments = <SttSegment>[];
     for (final dynamic s in rawSegments) {
+      // `fromTs` / `toTs` sont déjà des `Duration` côté package (factory
+      // `_durationFromInt` côté package convertit l'int wire-format en
+      // Duration au moment du fromJson). Pas de cast num → Duration.
       segments.add(
         SttSegment(
           text: (s.text as String).trim(),
-          start: Duration(milliseconds: (s.fromTs as num).toInt()),
-          end: Duration(milliseconds: (s.toTs as num).toInt()),
+          start: s.fromTs as Duration,
+          end: s.toTs as Duration,
         ),
       );
     }
     final lastEnd = segments.isNotEmpty ? segments.last.end : Duration.zero;
     return SttTranscription(
-      text: (transcription.text as String).trim(),
+      text: (result.text as String).trim(),
       segments: segments,
-      // Whisper renvoie parfois la langue détectée dans `result.transcription
-      // .language` ou similaire ; si absente, on retombe sur la langue
-      // demandée (= la plus probable, pas une vérité absolue).
-      detectedLanguage: _readDetectedLang(result, fallbackLang),
+      detectedLanguage: fallbackLang,
       duration: lastEnd,
     );
-  }
-
-  String _readDetectedLang(dynamic result, String fallback) {
-    try {
-      final t = result.transcription;
-      final lang = t.language;
-      if (lang is String && lang.isNotEmpty) return lang;
-    } catch (_) {
-      /* champ absent dans cette version du package */
-    }
-    return fallback;
   }
 }
