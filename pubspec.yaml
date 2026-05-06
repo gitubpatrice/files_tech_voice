@@ -17,7 +17,10 @@ dependencies:
   # de `libffmpegkit_abidetect.so` qui plantait au JNI_OnLoad sur
   # Android 16 / API 36 (Samsung S24 FE). On enregistre directement en
   # WAV PCM 16 kHz mono via `record`, donc la conversion ffmpeg est inutile.
-  whisper_ggml_plus: ^1.5.2
+  # Version pinnée (pas de `^`) : publisher pub.dev non vérifié + adoption
+  # encore faible (~1.5k DL/sem). On audite manuellement chaque montée
+  # de version plutôt que d'accepter les patch bumps auto.
+  whisper_ggml_plus: 1.5.2
   # Capture micro (PCM 16 kHz mono pour Whisper). Pin >=6.0.0 pour
   # éviter le mismatch record_linux 0.7.x vs record_platform_interface
   # 1.5.x qui casse la compilation (l'API hasPermission a divergé).
