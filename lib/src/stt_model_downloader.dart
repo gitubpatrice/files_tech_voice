@@ -61,6 +61,16 @@ class SttModelDownloader {
 
   /// Télécharge le modèle si absent, vérifie le hash, écrit atomiquement.
   ///
+  /// ⚠️ **Nécessite la permission `INTERNET` dans le manifest** de l'app
+  /// consommatrice. Notes Tech et AI Tech ont cette permission RETIRÉE
+  /// volontairement (promesse 100 % offline) — appeler cette méthode dans
+  /// ces apps lèvera une `SocketException` au runtime. Utiliser plutôt
+  /// [SttModelImporter.importFromPath] avec un fichier que l'utilisateur
+  /// a téléchargé manuellement sur PC puis transféré via SAF.
+  ///
+  /// Méthode conservée pour les futurs consommateurs qui auraient besoin
+  /// d'un download direct (apps internes, outils admin, tests).
+  ///
   /// Idempotent : si le modèle est déjà installé et valide, retour immédiat.
   ///
   /// [onProgress] est appelé périodiquement (au plus quelques fois par seconde)

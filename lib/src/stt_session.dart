@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
+import 'package:permission_handler/permission_handler.dart' show Permission;
 import 'package:record/record.dart';
 
 import 'speech_to_text.dart';
@@ -52,6 +53,18 @@ enum SttSessionState {
 ///   capture utilise un fichier temporaire unique.
 class SttSession {
   SttSession({required SpeechToText stt}) : _stt = stt;
+
+  /// Ouvre la fiche de l'application dans les paramètres système Android.
+  /// À appeler quand `SttPermissionDenied` indique un refus permanent —
+  /// l'utilisateur ne peut alors réactiver la permission micro qu'en
+  /// passant par les Paramètres système.
+  ///
+  /// Délègue à `permission_handler.openAppSettings()` ; exposé ici pour
+  /// que les apps consommatrices (Notes Tech, AI Tech) n'aient pas à
+  /// importer directement `permission_handler`.
+  ///
+  /// Retourne `true` si l'écran de paramètres a pu être ouvert.
+  static Future<bool> openAppSettings() => ph.openAppSettings();
 
   final SpeechToText _stt;
   final AudioRecorder _recorder = AudioRecorder();
