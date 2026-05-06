@@ -27,8 +27,17 @@ final class SttModelChecksumMismatch extends SttException {
 
 /// Permission `RECORD_AUDIO` refusée par l'utilisateur ou le système
 /// (politique d'entreprise, profil restreint).
+///
+/// [permanently] distingue les deux cas observables :
+/// - `false` : refus simple (l'utilisateur peut être re-promptable).
+/// - `true` : refus définitif (option « Ne plus demander » cochée). Le
+///   recours unique est d'ouvrir les paramètres système — l'UI doit
+///   proposer un bouton dédié plutôt que de retenter le prompt qui
+///   serait silencieusement ignoré par Android.
 final class SttPermissionDenied extends SttException {
-  const SttPermissionDenied(super.message);
+  const SttPermissionDenied(super.message, {this.permanently = false});
+
+  final bool permanently;
 }
 
 /// Le moteur de transcription n'a pas pu être initialisé (lib native

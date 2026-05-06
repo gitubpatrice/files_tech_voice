@@ -234,6 +234,7 @@ class SttSession {
       throw const SttPermissionDenied(
         'Permission micro refusée définitivement. '
         'Ouvrez les paramètres pour la réactiver.',
+        permanently: true,
       );
     }
     return false;
